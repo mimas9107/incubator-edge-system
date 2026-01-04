@@ -1,0 +1,145 @@
+apiVersion: edge.policy/v1
+kind: NodePolicy
+metadata:
+  name: incubator-basic
+  nodeId: incubator-01
+  description: 基礎孵化器控制策略
+
+spec:
+  plugins:
+    sensing:
+      temperature: 
+        id: temp_sensor_1
+        interface: i2c
+        unit: celsius
+        polling_interval: 2
+      humidity: 
+        id: humidity_sensor_1
+        interface: i2c
+        unit: percent
+        polling_interval: 2
+      
+    actuator:
+      fan: 
+        id: fan_1
+        interface: gpio
+        control_mode: pwm
+        pwm_range: [0, 100]
+      led: 
+        id: status_led
+        interface: gpio
+        modes: [normal, warning, critical, off]
+      
+    ui:
+      lcd: 
+        id: lcd_1
+        interface: i2c
+        rows: 2
+        cols: 16
+
+  targets:
+    temperature: 
+      min: 36.5
+      max: 37.5
+      optimal: 37.0
+    humidity: 
+      min: 55
+      max: 65
+      optimal: 60
+
+  rules:
+    - name: temp_critical_high
+      priority: 1
+      when: 
+        sensor: temperature
+        condition: value_gt
+        threshold: 38.0
+      then:
+        - plugin: fan
+          action: set_pwm
+          value: 100
+        - plugin: led
+          action: set_mode
+          value: critical
+        - plugin: lcd
+          action: display
+          value: "TEMP CRITICAL!"
+      
+    - name: temp_high
+      priority: 2
+      when: 
+        sensor: temperature
+        condition: value_gt
+        threshold: 37.5
+      then:
+        - plugin: fan
+          action: set_pwm
+          value: 80
+        - plugin: led
+          action: set_mode
+          value: warning
+        - plugin: lcd
+          action: display
+          value: "Temp High"
+    
+    - name: temp_normal
+      priority: 3
+      when: 
+        sensor: temperature
+        condition: value_between
+        threshold: [36.5, 37.5]
+      then:
+        - plugin: fan
+          action: set_pwm
+          value: 30
+        - plugin: led
+          action: set_mode
+          value: normal
+        - plugin: lcd
+          action: display
+          value: "Temp Normal"
+    
+    - name: temp_low
+      priority: 4
+      when: 
+        sensor: temperature
+        condition: value_lt
+        threshold: 36.5
+      then:
+        - plugin: fan
+          action: set_pwm
+          value: 0
+        - plugin: led
+          action: set_mode
+          value: warning
+        - plugin: lcd
+          action: display
+          value: "Temp Low"
+    
+    - name: humidity_high
+      priority: 5
+      when: 
+        sensor: humidity
+        condition: value_gt
+        threshold: 65
+      then:
+        - plugin: fan
+          action: set_pwm
+          value: 60
+    
+    - name: humidity_low
+      priority: 6
+      when: 
+        sensor: humidity
+        condition: value_lt
+        threshold: 55
+      then:
+        - plugin: lcd
+          action: display
+          value: "Humidity Low"
+
+  reporting:
+    central_url: "http://localhost:5000"
+    interval: 5
+    batch_size: 10
+    retry_count: 3
