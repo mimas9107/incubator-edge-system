@@ -1,3 +1,13 @@
+---
+name:          "README.md"
+description:   "Incubator Edge System 專案說明文件"
+created_date:  "2026/01/01 09:00:00"
+modified_date: "2026/06/18 10:00:00"
+project_version: "1.1.0"
+document_version: "1.1.0"
+agent_sign: ['human/PM', 'gemini cli/current_agent']
+---
+
 # Incubator Edge System - 完整展示版本
 
 ## 專案概述

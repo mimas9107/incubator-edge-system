@@ -17,7 +17,7 @@ def create_archive():
     
     # 輸出檔案名稱（包含時間戳記）
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-    output_file = f"{project_name}_v1.0.1_{timestamp}.zip"
+    output_file = f"{project_name}_v1.1.0_{timestamp}.zip"
     output_path = project_root / output_file
     
     # 要排除的檔案和資料夾
@@ -142,8 +142,8 @@ incubator-edge-system/
 - 不需要額外下載其他檔案
 - Bug 已修正，可直接使用
 
-版本: v1.0.1
-最後更新: 2026-01-03
+版本: v1.1.0
+最後更新: 2026-06-18
 """
     
     readme_path = Path(__file__).parent / "ARCHIVE_README.txt"

@@ -1,4 +1,45 @@
+---
+name:          "CHANGELOG.md"
+description:   "專案修正與版本更新記錄"
+created_date:  "2026/01/01 09:00:00"
+modified_date: "2026/06/18 10:00:00"
+project_version: "1.1.0"
+document_version: "1.1.0"
+agent_sign: ['human/PM', 'gemini cli/current_agent']
+---
+
 # 修正記錄
+
+## 版本 v1.1.0 (2026-06-18)
+
+### 🚀 主要功能與效能提升
+
+**1. 規則衝突處理與複合條件支援**
+- 實作 All-match 策略，允許同時執行多條匹配規則。
+- 引入智能衝突解決機制，確保同一 Plugin 的命令按優先級執行。
+- 支援複合條件 (AND 邏輯) 規則配置。
+
+**2. 資料持久化 (Data Persistence)**
+- 整合 SQLite 資料庫，將感測數據、命令記錄與系統事件永久保存。
+- 實作 `DataPersistence` 類別，提供高效的時序資料儲存與查詢。
+- 支援自動資料清理與統計資訊取得。
+
+**3. 錯誤處理與健康監控 (Health Monitoring)**
+- 實作分級錯誤處理 (DEBUG, INFO, WARNING, ERROR, CRITICAL)。
+- 引入 `HealthMonitor` 自動追蹤 Plugin 健康狀態與連續失敗。
+- 實作 `SafeExecutor` 提供自動重試與安全執行包裝。
+- 增加系統保護機制，當關鍵 Plugin 失敗時自動停機。
+
+### ✅ 驗證結果
+
+**測試通過**: 
+```bash
+python test_enhanced.py
+# 增強功能測試通過 ✅
+
+python test_system.py
+# 系統整合測試通過 ✅
+```
 
 ## 版本 v1.0.1 (2026-01-03)
 
@@ -6,82 +47,16 @@
 
 **問題**: LED 和 LCD Plugin 類別名稱大小寫不一致導致無法載入
 
-**原因**: 
-- Plugin Manager 使用命名規則自動轉換類別名稱
-- `led` → `LedActuatorPlugin` (正確)
-- 但原始程式碼使用 `LEDActuatorPlugin` (錯誤)
-- 同樣問題發生在 LCD: `LcdDisplayPlugin` vs `LCDDisplayPlugin`
-
 **修正內容**:
-
-1. **plugins/actuators/led_actuator.py**
-   ```python
-   # 修正前
-   class LEDActuatorPlugin(PluginInterface):
-   
-   # 修正後
-   class LedActuatorPlugin(PluginInterface):
-   ```
-
-2. **plugins/display/lcd_display.py**
-   ```python
-   # 修正前
-   class LCDDisplayPlugin(PluginInterface):
-   
-   # 修正後
-   class LcdDisplayPlugin(PluginInterface):
-   ```
-
-3. **test_system.py**
-   - 更新 import 語句以匹配新的類別名稱
-
-### ✅ 驗證結果
-
-**測試通過**: 
-```bash
-python test_system.py
-# 5/5 測試通過 ✅
-
-python test_runtime.py
-# 所有 5 個 plugins 成功載入 ✅
-```
-
-**實際運行**:
-```
-[PluginManager] Registered plugin: temp_sensor_1 ✓
-[PluginManager] Registered plugin: humidity_sensor_1 ✓
-[PluginManager] Registered plugin: fan_1 ✓
-[PluginManager] Registered plugin: status_led ✓
-[PluginManager] Registered plugin: lcd_1 ✓
-```
+1. **plugins/actuators/led_actuator.py**: 修正類別名稱為 `LedActuatorPlugin`。
+2. **plugins/display/lcd_display.py**: 修正類別名稱為 `LcdDisplayPlugin`。
+3. **test_system.py**: 更新 import 語句。
 
 ### 📝 命名規則說明
 
 為保持一致性，Plugin Manager 使用以下命名轉換規則：
-
-```
-配置檔案中的名稱 → Python 類別名稱
-─────────────────────────────────
-temperature       → TemperatureSensorPlugin
-humidity          → HumiditySensorPlugin
-fan              → FanActuatorPlugin
-led              → LedActuatorPlugin      (注意: Led 不是 LED)
-lcd              → LcdDisplayPlugin       (注意: Lcd 不是 LCD)
-```
-
-**規則**: 每個單詞首字母大小寫，然後加上對應的後綴：
-- 感測器: `SensorPlugin`
-- 致動器: `ActuatorPlugin`  
-- 顯示器: `DisplayPlugin`
-
-### 🎯 系統狀態
-
-目前系統完全正常，所有組件都能正確運行：
-
-- ✅ 所有 Plugin 正確載入
-- ✅ Policy Engine 正常評估
-- ✅ 感測器數據採集正常
-- ✅ 致動器控制正常
-- ✅ 自動控制邏輯運作正常
-
-**系統已經可以進行展示！** 🚀
+- `temperature` → `TemperatureSensorPlugin`
+- `humidity` → `HumiditySensorPlugin`
+- `fan` → `FanActuatorPlugin`
+- `led` → `LedActuatorPlugin`
+- `lcd` → `LcdDisplayPlugin`
